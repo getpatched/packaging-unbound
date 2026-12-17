@@ -1,0 +1,63 @@
+name: Check package template
+
+on: [push, pull_request, merge_group, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    if: github.repository == 'getpatched/packaging-template'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: starter
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: getpatched/actions
+          ref: 20dc96a00b1464032d004d745e774549a4730728
+          path: lab/tooling
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: getpatched/platform
+          ref: 21ee0cf10d18bb76e92d982d4d173459a2031b7a
+          path: lab/platform
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: getpatched/packaging-libgit2
+          ref: dc0f86e4fd044a9436ae8b196a42fd18acab562f
+          path: lab/recipe
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: getpatched/platform
+          ref: 24054de8efd0331c9c4a354034e347066db9ffa4
+          path: lab/directory
+          persist-credentials: false
+      - name: Validate baseline generation with the pinned tooling and catalogue
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install -r starter/.starter/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -B starter/.starter/check.py lab
+      - name: Run both Jammy comparison phases with the generated baseline
+        run: |
+          cp -R starter/.starter/example "$RUNNER_TEMP/inputs"
+          cp lab/recipe/LICENSES/ubuntu-source-copyright "$RUNNER_TEMP/inputs/source-copyright"
+          cp lab/recipe/LICENSES/upstream-COPYING "$RUNNER_TEMP/inputs/upstream-COPYING"
+          "$RUNNER_TEMP/venv/bin/python" -IB starter/.starter/create.py --inputs "$RUNNER_TEMP/inputs" \
+            --platform lab/platform --tooling lab/tooling --output "$RUNNER_TEMP/packaging-libgit2"
+          # Allow the offline build user to traverse this disposable public checkout.
+          chmod 0755 "$RUNNER_TEMP/packaging-libgit2"
+          git -C "$RUNNER_TEMP/packaging-libgit2" init -q -b main
+          git -C "$RUNNER_TEMP/packaging-libgit2" add .
+          git -C "$RUNNER_TEMP/packaging-libgit2" -c user.name=Template -c user.email=template@example.invalid \
+            commit -qm "Generated baseline for disposable test"
+          python3 -B lab/tooling/scripts/recipe_ci.py --platform lab/platform --recipe "$RUNNER_TEMP/packaging-libgit2" \
+            --repository getpatched/packaging-libgit2 --target ubuntu-jammy-amd64 > "$RUNNER_TEMP/policy.json"
+          python3 -B lab/tooling/scripts/build_ci.py --platform lab/platform --recipe "$RUNNER_TEMP/packaging-libgit2" \
+            --policy "$RUNNER_TEMP/policy.json" --reports "$RUNNER_TEMP/reports" --compare-profile invasive

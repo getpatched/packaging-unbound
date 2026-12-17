@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {"name": "invasive", "features": ["clar"], "minimum": 1}
+  ]
+}

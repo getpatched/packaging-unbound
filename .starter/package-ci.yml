@@ -1,0 +1,32 @@
+name: Package CI
+
+on:
+  push:
+    branches: [main, 'getpatched/**']
+  pull_request:
+  merge_group:
+  schedule:
+    - cron: '23 5 * * 2'
+  workflow_dispatch:
+    inputs:
+      drift:
+        description: Check source and dependency drift
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: ${{ !inputs.drift && !(github.event_name == 'push' && github.event.deleted) }}
+    uses: getpatched/actions/.github/workflows/package-ci.yml@20dc96a00b1464032d004d745e774549a4730728
+    with:
+      tooling_ref: 20dc96a00b1464032d004d745e774549a4730728
+      paired_scan: true
+  drift:
+    if: github.event_name == 'schedule' || inputs.drift
+    uses: getpatched/actions/.github/workflows/package-ci.yml@20dc96a00b1464032d004d745e774549a4730728
+    with:
+      tooling_ref: 20dc96a00b1464032d004d745e774549a4730728
+      drift: true
