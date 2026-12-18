@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 3,
+  "project": {
+    "name": "GetPatched",
+    "repository": "getpatched/packaging-unbound",
+    "description": "GetPatched recipe for unbound"
+  },
+  "package": {
+    "source": "unbound",
+    "description": "Validating, recursive, caching DNS resolver.",
+    "upstreamProject": "Unbound",
+    "upstreamRepository": "https://github.com/NLnetLabs/unbound",
+    "copyrightFile": "LICENSES/source-copyright"
+  },
+  "targets": [
+    {
+      "id": "ubuntu-focal-amd64",
+      "file": "targets/ubuntu/focal-amd64.json"
+    }
+  ],
+  "patchMetadata": "patches/metadata.json",
+  "regressionTests": {
+    "fixturesDirectory": "tests/fixtures",
+    "runner": "getpatched/platform:verification/regression.py"
+  },
+  "licensing": {
+    "publicContributionsSpdx": "MIT",
+    "publicContributionsLicenseFile": "LICENSE",
+    "fileLicenses": [],
+    "earlyBinaryLicenseId": null,
+    "earlyBinaryTermsFile": null,
+    "upstreamCopyrightFile": "LICENSES/upstream-COPYING",
+    "upstreamLicenses": "preserve"
+  }
+}
