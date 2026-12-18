@@ -1,5 +1,43 @@
 {
   "schemaVersion": 3,
-  "status": "ci-baseline",
-  "patches": []
+  "patches": [
+    {
+      "id": "CVE-2026-81642",
+      "kind": "security",
+      "file": "CVE-2026-81642.patch",
+      "sha256": "72eae18aa9d39b5eda58e9562765570b9a8e728bf7ae2b90786635aa8fe92cc5",
+      "title": "Check scratch buffer capacity before building the DS digest",
+      "cves": [
+        "CVE-2026-81642"
+      ],
+      "appliesTo": [
+        {
+          "target": "ubuntu-focal-amd64",
+          "sourceVersion": "1.9.4-2ubuntu1.11"
+        }
+      ],
+      "tests": [
+        {
+          "id": "unbound-guard-source",
+          "runner": "ci/ubuntu-focal-amd64/check_guard.py"
+        },
+        {
+          "id": "unbound-dnssec-compatibility",
+          "runner": "ci/ubuntu-focal-amd64/smoke.sh",
+          "fixtures": [
+            {
+              "path": "tests/fixtures/dnssec.zone",
+              "sha256": "6c9f3162d75f3d5f41c61ebcae496856e77c52eb5365d795f9b51aee6b36f302"
+            }
+          ]
+        }
+      ],
+      "upstream": {
+        "url": "https://nlnetlabs.nl/downloads/unbound/patch_CVE-2026-81642.diff",
+        "sha256": "a0378a983a7f7112da05d5ec18c9754ed80291153346fc827947024d6792e012",
+        "repository": "https://github.com/NLnetLabs/unbound",
+        "commit": "8c2e0fd6cc5b6eaa618ac72227808824b4edee7c"
+      }
+    }
+  ]
 }

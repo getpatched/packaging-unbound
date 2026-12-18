@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ -f Makefile ]]; then make clean; fi
+python3 -I /recipe/ci/ubuntu-focal-amd64/check_guard.py
 export PYTHON_VERSION=3.8
 dh_auto_configure -- --disable-rpath --with-pidfile=/run/unbound.pid --with-rootkey-file=/var/lib/unbound/root.key --with-libevent --with-pythonmodule --enable-subnet --enable-dnstap --enable-systemd --with-chroot-dir="" --with-dnstap-socket-path=/run/dnstap.sock --libdir=/usr/lib
 log=$(mktemp)

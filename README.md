@@ -4,7 +4,9 @@ Validating, recursive, caching DNS resolver.
 
 [Upstream](https://github.com/NLnetLabs/unbound) · [Manifest](package-manifest.json) · [Package CI](https://github.com/getpatched/packaging-unbound/actions/workflows/package-ci.yml)
 
-**CI baseline** · No security fix selected or release requested. See [patch metadata](patches/metadata.json).
+**Candidate under review** · CVE-2026-81642. No release requested. See [patch metadata](patches/metadata.json).
+
+Source, patches, recipes and build instructions are public throughout. Anyone can build from source under the applicable licenses. For approved releases, sponsors get the official GetPatched binaries first. The 168-hour window starts when the sponsor packages are available. The release service automatically promotes the same binaries on the first successful scheduled check after that window, subject to release holds. See the [early binary terms](LICENSES/GETPATCHED-EARLY-ACCESS-1.2.md).
 
 | Userspace | Vendor source | Binaries | Maintained branch | Test |
 | --- | --- | --- | --- | --- |
