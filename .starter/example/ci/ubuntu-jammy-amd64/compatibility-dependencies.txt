@@ -1,2 +1,0 @@
-gcc
-libc6-dev
