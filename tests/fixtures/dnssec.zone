@@ -1,0 +1,5 @@
+fixture.example.org. 300 IN SOA ns.fixture.example.org. hostmaster.fixture.example.org. 1 3600 600 86400 300
+fixture.example.org. 300 IN NS ns.fixture.example.org.
+ns.fixture.example.org. 300 IN A 192.0.2.1
+good.fixture.example.org. 300 IN A 192.0.2.7
+changed.fixture.example.org. 300 IN A 192.0.2.8

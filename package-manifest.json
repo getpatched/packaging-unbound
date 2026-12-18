@@ -27,8 +27,8 @@
     "publicContributionsSpdx": "MIT",
     "publicContributionsLicenseFile": "LICENSE",
     "fileLicenses": [],
-    "earlyBinaryLicenseId": null,
-    "earlyBinaryTermsFile": null,
+    "earlyBinaryLicenseId": "LicenseRef-GetPatched-Early-Binary-1.2",
+    "earlyBinaryTermsFile": "LICENSES/GETPATCHED-EARLY-ACCESS-1.2.md",
     "upstreamCopyrightFile": "LICENSES/upstream-COPYING",
     "upstreamLicenses": "preserve"
   }

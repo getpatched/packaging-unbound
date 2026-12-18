@@ -8,6 +8,11 @@ if [[ ! -e $anchor ]]; then
 fi
 unbound-checkconf
 
+here=$(cd "$(dirname "$0")" && pwd)
+# The VM payload mirrors tests/ alongside the copied hooks.
+root=$here
+if [[ $here == */ci/ubuntu-focal-amd64 ]]; then root="$here/../.."; fi
+check_zone() (
 umask 077
 dir=$(mktemp -d)
 cleanup() {
@@ -20,13 +25,7 @@ cleanup() {
 trap cleanup EXIT
 cd "$dir"
 zone=fixture.example.org.
-cat >zone <<EOF
-$zone 300 IN SOA ns.$zone hostmaster.$zone 1 3600 600 86400 300
-$zone 300 IN NS ns.$zone
-ns.$zone 300 IN A 192.0.2.1
-good.$zone 300 IN A 192.0.2.7
-changed.$zone 300 IN A 192.0.2.8
-EOF
+cp "$root/tests/fixtures/dnssec.zone" zone
 ksk=$(ldns-keygen -a ECDSAP256SHA256 -k "$zone")
 zsk=$(ldns-keygen -a ECDSAP256SHA256 "$zone")
 ldns-signzone -f signed zone "$ksk" "$zsk"
@@ -34,7 +33,15 @@ ldns-verify-zone -k "$ksk.key" signed
 # Preserve the signature while changing one address in the local fixture.
 sed -i 's/192\.0\.2\.8$/192.0.2.9/' signed
 chmod 711 "$dir"
-chmod 644 signed "$ksk.key"
+# Exercise both direct trust and DS-to-DNSKEY matching in separate resolvers.
+trust="$ksk.key"
+if [[ $1 == ds ]]; then
+    ldns-key2ds -n -2 "$ksk.key" >anchor.ds
+    awk '$4 == "DS" && $7 == 2 { found=1 } END { exit !found }' anchor.ds
+    trust=anchor.ds
+fi
+echo "Checking $1 trust anchor"
+chmod 644 signed "$trust"
 cat >resolver.conf <<EOF
 server:
     interface: 127.0.0.1
@@ -46,7 +53,7 @@ server:
     use-syslog: no
     do-ip6: no
     module-config: "validator iterator"
-    trust-anchor-file: "$dir/$ksk.key"
+    trust-anchor-file: "$dir/$trust"
 auth-zone:
     name: "$zone"
     zonefile: "$dir/signed"
@@ -84,3 +91,7 @@ for mode in +notcp +tcp; do
     if authenticated "$rejected"; then exit 1; fi
     kill -0 "$pid"
 done
+)
+
+check_zone dnskey
+check_zone ds
